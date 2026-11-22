@@ -21,9 +21,16 @@ export type InviteRef = { bookingId: string; changedAt: Date; googleEventId?: st
 type Attachment = ReturnType<typeof inviteAttachment>;
 
 // One photo per moment, shared by the visitor's email and Ryan's alert (Ryan, 2026-11-18).
+// Replacing a photo? Give it a NEW file name: Outlook keeps the first image it fetched for a URL,
+// so reusing the old name keeps showing the old picture (Ryan, 2026-11-22).
 type Moment = "confirmed" | "moved" | "cancelled";
+const PHOTO_FILE: Record<Moment, string> = {
+  confirmed: "meeting-confirmed-photo.jpg",
+  moved: "meeting-moved-photo-v2.jpg",
+  cancelled: "meeting-cancelled-photo.jpg",
+};
 function photoUrl(m: Moment): string {
-  return `${process.env.NEXTAUTH_URL}/meeting-${m}-photo.jpg`;
+  return `${process.env.NEXTAUTH_URL}/${PHOTO_FILE[m]}`;
 }
 
 /** Bold "Label: value" lines for Ryan's booking alerts. Values are escaped. */

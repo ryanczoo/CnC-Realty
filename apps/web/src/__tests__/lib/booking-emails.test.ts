@@ -29,9 +29,11 @@ const ics = () => {
   expect(a).toHaveLength(1);
   return { ...a![0], text: Buffer.from(a![0].content, "base64").toString("utf8").replace(/\r\n /g, "") };
 };
+// Ryan (2026-11-22): Outlook keeps the first image it fetched for a URL, so a replaced photo needs a
+// new file name (meeting-moved-photo-v2.jpg) or inboxes keep showing the old picture.
 const PHOTO = {
   confirmed: "https://cncrealtygroup.com/meeting-confirmed-photo.jpg",
-  moved: "https://cncrealtygroup.com/meeting-moved-photo.jpg",
+  moved: "https://cncrealtygroup.com/meeting-moved-photo-v2.jpg",
   cancelled: "https://cncrealtygroup.com/meeting-cancelled-photo.jpg",
 };
 
