@@ -8045,3 +8045,48 @@ start times, raw SQL only). Speed baseline: `docs/superpowers/plans/2026-11-16-b
 2. ~~Ryan: turn on "CnC Realty Calendar" in the Outlook phone app~~ — DONE 2026-11-19.
 3. Optional: self-host the two Google fonts (prevents the transient build failure).
 4. Still pending from earlier: Join FAQ (7 drafts, placement unconfirmed); live tests listed in the 2026-11-06 notes.
+
+---
+
+## Session Notes — 2026-11-19 → 2026-12-09 (fonts, agent-page stat cards, Meeting-moved photo, recruiting batches, SaaS idea)
+
+### Shipped (all live on Vercel, `6dc289bb..ab8c41de`)
+- `dca975b9` perf(fonts): self-host Inter, drop unused Cormorant, stop preloading Inter sitewide (closes the transient Google-fonts build failure).
+- `5f699a36` / `d54059ea` / `5875bf3a` agent page: phone stat cards in 2 rows of 2 (no sideways swipe); 4-digit and shorter values shrink to fit on 320–360px phones.
+- `0ce3bc37` + `ab8c41de` Meeting moved email banner → calendar with red push pin (2400x693 JPG like every other email banner).
+  The photo only appears in the "moved" emails (visitor + info@ alert). `booking-emails.ts` now has a `PHOTO_FILE` map;
+  moved = `meeting-moved-photo-v2.jpg`. Old `meeting-moved-photo.jpg` kept (also holds the new image) so already-sent emails don't break.
+
+### Gotchas learned
+- **Outlook caches email images by URL.** Replacing a photo under the same file name keeps showing the old one in inboxes,
+  even though the site serves the new file. Always give a replaced email photo a NEW file name (comment in `booking-emails.ts` + test).
+- Run a one-off TS script with the `@/` alias from `apps/web` (delete the script after):
+  `NEXTAUTH_URL=https://cncrealtygroup.com node --env-file=.env.local ../../node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/cli.mjs script.ts`
+  (`apps/web/node_modules/tsx` doesn't exist; `--import tsx` fails; `--env-file` doesn't override vars already set.)
+- Image resize for email banners: sharp in apps/web, `rotate().extract().resize(2400,693).jpeg({quality:80,mozjpeg:true})`.
+- Windows build: empty font-manifest + `.next` lock issues — see the font memory/notes before blaming code.
+
+### Recruiting mailer (`C:\Users\hey_r\cnc-outreach-mailer`)
+- Part E done 2026-11-19 (Let's Meet booking link with signed tokens; High Importance headers).
+- **550 of 876 emailed** as of 2026-11-30 15:03 PT; 326 left. Bounces 6, unsubscribes 1 (marked in the list's Status column).
+- Rolling 24h cap of 50 and batch size is fixed at start: if the run has only partial room (e.g. 31), run again right after for the rest (31 + 19).
+- Occasional dropped connections (Yiqing Gu, Sheila Epstein): failed sends don't count and go first on the next run; resend has always worked.
+- Send only when Ryan asks; Excel must be closed; never read `settings.env`.
+
+### Product idea — CnC back office as SaaS (discussion only, NO code yet)
+- Ryan's packages: (1) brokerages, (2) agents/teams WITH a website — leads from an embeddable form go into a CRM we set up for them like CnC's,
+  (3) agents/teams WITHOUT a website — we build one. Benchmark: Luxury Presence.
+- Read all 161 Luxury Presence help-center "Getting Started" articles (2026-12-01). Key facts: every plan includes a website they build
+  (no CRM-only plan); Launch 1 user/1k contacts → Brand 3/3k → Scale 10/10k → All In 20/50k → Premier for 20–500-agent brokerages;
+  roles Admin/Member/Guest (members see only their own contacts); Brokerage Admin = one login switching into each agent's walled-off account;
+  AI CRM with Gmail/Outlook sync, Smart Actions, lead enrichment, AI SMS nurture, ads, social, AI blogs, white-label app;
+  annual terms + setup fee, $50/extra seat, sites "not easily portable", cancel only via support.
+  **They have zero transaction/compliance/deadline/commission/TC features** — that's CnC's likely edge.
+- Biggest hidden build cost for us: multi-tenancy (separate walled-off data per customer).
+- Open question to Ryan (unanswered): "If a team lead compared CnC with Luxury Presence, what's the one reason they'd pick CnC?"
+  Continue with superpowers:brainstorming, one question at a time, no code until a written design is approved.
+
+### Next Session — Start Here
+1. Resume the SaaS brainstorm from the open question above.
+2. Recruiting: next 50 only when Ryan asks (full room available).
+3. Still tabled: Join FAQ (7 drafts, placement unconfirmed); live tests listed in the 2026-11-06 notes.
