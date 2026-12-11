@@ -8090,3 +8090,22 @@ start times, raw SQL only). Speed baseline: `docs/superpowers/plans/2026-11-16-b
 1. Resume the SaaS brainstorm from the open question above.
 2. Recruiting: next 50 only when Ryan asks (full room available).
 3. Still tabled: Join FAQ (7 drafts, placement unconfirmed); live tests listed in the 2026-11-06 notes.
+
+---
+
+## Session Notes — 2026-12-10 → 2026-12-11 (recruiting batch to 600, no code)
+
+### Done
+- No site code changed this session; `main` was clean and even with `origin/main` at `3d966712` at the start.
+- Recruiting mailer batch 2026-12-10, about 15:2x to 17:37 PT: **50/50 sent, 0 failures → 600 of 876 emailed, 276 left.**
+  Bounces now 7 (+gregoryjones@realtyagent.com), unsubscribes still 1. Log: `C:\Users\hey_r\cnc-outreach-mailer\live-run-2026-12-10.out`.
+  Pre-flight that worked: Excel closed check, `Test-NetConnection` to smtp 465 / imap 993, `node send.mjs --dry`, then
+  `node send.mjs --live` in the background with output piped through `Tee-Object` to a dated `.out` file.
+  First up next run: the agent after Karen Anne King on the list. Full 50 slots after about 5:37 PM PT 2026-12-11.
+
+### Next Session — Start Here
+1. Resume the SaaS brainstorm (superpowers:brainstorming) from the open question in the 2026-11-19 → 12-09 notes:
+   "If a team lead compared CnC with Luxury Presence, what's the one reason they'd pick CnC?"
+2. Recruiting: next 50 only when Ryan asks (276 left).
+3. Still tabled: Join FAQ (7 drafts, placement unconfirmed); live tests listed in the 2026-11-06 notes;
+   commission-change email photo crop check.
