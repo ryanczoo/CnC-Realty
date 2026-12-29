@@ -342,6 +342,7 @@ model Agent {
   monthlyEmailLimit Int      @default(200)
   monthlyEmailsSent Int      @default(0)
   monthlyResetAt    DateTime @default(now())
+  isDemo            Boolean  @default(false)
   createdAt        DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
