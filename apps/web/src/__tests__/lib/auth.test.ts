@@ -31,7 +31,7 @@ describe("auth jwt/session callbacks — agentId", () => {
 
     expect(prisma.agent.findUnique).toHaveBeenCalledWith({
       where: { userId: "user-1" },
-      select: { id: true },
+      select: { id: true, isDemo: true },
     });
     expect((token as any).agentId).toBe("agent-1");
     expect((token as any).agentIdCheckedAt).toBeGreaterThanOrEqual(before);
@@ -122,5 +122,111 @@ describe("auth jwt/session callbacks — agentId", () => {
     } as any);
 
     expect((session.user as any).agentId).toBe("agent-1");
+  });
+});
+
+describe("auth jwt/session callbacks — demo sessions", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const DAY = 24 * 60 * 60 * 1000;
+  const STALE = 11 * 60 * 1000;
+  const jwt = (args: Record<string, unknown>) =>
+    authOptions.callbacks!.jwt!({ account: null, profile: undefined, ...args } as any);
+
+  it("marks a demo agent's token at sign-in with a 24h expiry and the password stamp", async () => {
+    vi.mocked(prisma.agent.findUnique).mockResolvedValue({ id: "demo-agent", isDemo: true } as any);
+    const before = Date.now();
+
+    const token = await jwt({
+      token: {},
+      user: { id: "demo-user", email: "demo@cncrealtygroup.com", role: "AGENT", pwStamp: "s1" },
+      trigger: "signIn",
+    });
+
+    expect((token as any).isDemo).toBe(true);
+    expect((token as any).pwStamp).toBe("s1");
+    expect((token as any).demoExpiresAt).toBeGreaterThanOrEqual(before + DAY);
+    expect((token as any).demoExpiresAt).toBeLessThanOrEqual(Date.now() + DAY);
+  });
+
+  it("does not mark a normal agent's token", async () => {
+    vi.mocked(prisma.agent.findUnique).mockResolvedValue({ id: "agent-1", isDemo: false } as any);
+
+    const token = await jwt({
+      token: {},
+      user: { id: "user-1", email: "a@b.com", role: "AGENT", pwStamp: "s1" },
+      trigger: "signIn",
+    });
+
+    expect((token as any).isDemo).toBe(false);
+    expect((token as any).demoExpiresAt).toBeUndefined();
+    expect((token as any).pwStamp).toBeUndefined();
+  });
+
+  it("ends a demo session past its 24h expiry without a DB call", async () => {
+    await expect(
+      jwt({
+        token: { id: "demo-user", role: "AGENT", agentId: "demo-agent", isDemo: true, pwStamp: "s1",
+          demoExpiresAt: Date.now() - 1, agentIdCheckedAt: Date.now() },
+      })
+    ).rejects.toThrow();
+    expect(prisma.agent.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("ends a demo session on the stale check when the password changed", async () => {
+    const { passwordStamp } = await import("@/lib/demo-stamp");
+    vi.mocked(prisma.agent.findUnique).mockResolvedValue({
+      id: "demo-agent", isDemo: true, user: { password: "new-hash" },
+    } as any);
+
+    await expect(
+      jwt({
+        token: { id: "demo-user", role: "AGENT", agentId: "demo-agent", isDemo: true,
+          pwStamp: passwordStamp("old-hash"), demoExpiresAt: Date.now() + DAY, agentIdCheckedAt: Date.now() - STALE },
+      })
+    ).rejects.toThrow();
+    expect(prisma.agent.findUnique).toHaveBeenCalledWith({
+      where: { userId: "demo-user" },
+      select: { id: true, isDemo: true, user: { select: { password: true } } },
+    });
+  });
+
+  it("keeps a demo session whose password is unchanged and refreshes its check time", async () => {
+    const { passwordStamp } = await import("@/lib/demo-stamp");
+    vi.mocked(prisma.agent.findUnique).mockResolvedValue({
+      id: "demo-agent", isDemo: true, user: { password: "same-hash" },
+    } as any);
+    const before = Date.now();
+
+    const token = await jwt({
+      token: { id: "demo-user", role: "AGENT", agentId: "demo-agent", isDemo: true,
+        pwStamp: passwordStamp("same-hash"), demoExpiresAt: Date.now() + DAY, agentIdCheckedAt: Date.now() - STALE },
+    });
+
+    expect((token as any).agentId).toBe("demo-agent");
+    expect((token as any).agentIdCheckedAt).toBeGreaterThanOrEqual(before);
+  });
+
+  it("leaves a 29-day-old normal session alone, with the unchanged lookup", async () => {
+    vi.mocked(prisma.agent.findUnique).mockResolvedValue({ id: "agent-1" } as any);
+
+    const token = await jwt({
+      token: { id: "user-1", role: "AGENT", agentId: "agent-1", iat: Math.floor((Date.now() - 29 * DAY) / 1000),
+        agentIdCheckedAt: Date.now() - STALE },
+    });
+
+    expect((token as any).agentId).toBe("agent-1");
+    expect(prisma.agent.findUnique).toHaveBeenCalledWith({
+      where: { userId: "user-1" },
+      select: { id: true },
+    });
+  });
+
+  it("exposes isDemo on the session", async () => {
+    const session = async (token: Record<string, unknown>) =>
+      authOptions.callbacks!.session!({ session: { user: {}, expires: "" }, token, user: undefined } as any);
+
+    expect(((await session({ id: "d", role: "AGENT", agentId: "a", isDemo: true })).user as any).isDemo).toBe(true);
+    expect(((await session({ id: "u", role: "AGENT", agentId: "a" })).user as any).isDemo).toBe(false);
   });
 });

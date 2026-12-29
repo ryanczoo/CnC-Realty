@@ -11,6 +11,7 @@ declare module "next-auth" {
       image?: string | null;
       role: UserRole;
       agentId: string | null;
+      isDemo?: boolean;
     };
   }
 
@@ -25,5 +26,8 @@ declare module "next-auth/jwt" {
     id: string;
     role: UserRole;
     agentId: string | null;
+    isDemo?: boolean;
+    demoExpiresAt?: number;
+    pwStamp?: string | null;
   }
 }
