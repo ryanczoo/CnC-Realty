@@ -83,6 +83,14 @@ Ryan wants one permanent demo login that he hands out personally (after a call, 
 - Created by the same idempotent script; re-running restores it.
 - Dates: avoid a stale-looking demo over time (builder's call, e.g. dates relative to "now" when the script runs, re-run occasionally). Must never trigger crons because crons exclude the demo (below).
 
+### Academy content (decided by Ryan 2026-12-29)
+- **Videos** (`/dashboard/academy/videos`, 7 real zipForm/Lone Wolf/Authentisign how-tos) and **Documents** (`/dashboard/academy/guides`: ICA, two transfer forms, W-9): the demo sees the **real** ones. Nothing CnC-proprietary; the ICA is already public at `/join/ica`.
+- **Announcements** (`/dashboard/academy/announcements`): the demo must **never** see real announcements (0 exist today; future ones are internal messages to real agents). Instead it sees these 3 fixed sample announcements, worded so they promise no dates or events:
+  1. "Welcome to CnC! Your Documents tab has everything you need to get started: your ICA, transfer forms, and W-9."
+  2. "Reminder: Upload signed disclosures to your file checklist within 3 days of acceptance."
+  3. "New video added to the Academy: Completing Seller Disclosures with Authentisign."
+- Builder's call how (e.g. demo sessions get the 3 samples from code instead of the DB query). Real agents see only real announcements; the samples must never reach real agents or be emailed.
+
 ### Hiding the demo
 Exclude the demo agent/user from:
 - Public: `/agents/[slug]` (404), sitemap (`app/sitemaps/[name]/route.ts`).
