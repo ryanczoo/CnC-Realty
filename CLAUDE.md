@@ -1661,7 +1661,7 @@ Full email campaign system built with Tiptap rich text editor:
 
 **Agent Onboarding:**
 - `/join/agent` — 4-step form (Personal Info → License → Social → Review), sets role to AGENT on submit
-- `POST /api/agent-onboarding` — upsert Agent record + promote user to AGENT role
+- `POST /api/agent-onboarding` — upsert Agent record + promote user to AGENT role — **DELETED 2026-12-29** (security hole: any logged-in buyer could self-promote to AGENT; the page was removed 2026-06-30 but this route was left live). Guarded by `src/__tests__/api/route-access-guard.test.ts`.
 
 **Property Alerts:**
 - `POST /api/property-alerts/run` — matches new listings (last 24h) to SavedSearches, sends one email per user via SendGrid
