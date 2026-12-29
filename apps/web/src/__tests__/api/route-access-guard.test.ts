@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
+import { isDemoBlockedRequest } from "@/lib/demo";
 
 // Guards against routes that let ANY logged-in user (including a self-registered
 // buyer) in. Found 2026-12-28: /api/agent-onboarding, left over from the old
@@ -65,6 +66,23 @@ describe("API route access guard", () => {
       .map((r) => r.route)
       .sort();
     expect(loginOnly).toEqual(Object.keys(REVIEWED_LOGIN_ONLY).sort());
+  });
+
+  it("every API write is blocked for demo sessions", () => {
+    const writeMethod = /export\s+(?:async\s+)?function\s+(POST|PATCH|PUT|DELETE)\b/g;
+    const missed: string[] = [];
+    for (const r of routes) {
+      const path = `/api/${r.route}`;
+      if (!r.route.startsWith("auth/")) {
+        for (const [, method] of r.src.matchAll(writeMethod)) {
+          if (!isDemoBlockedRequest(method, path)) missed.push(`${method} ${path}`);
+        }
+      }
+      if (r.src.includes("getPresignedPutUrl(") && !isDemoBlockedRequest("GET", path)) {
+        missed.push(`GET ${path} (hands out upload links)`);
+      }
+    }
+    expect(missed).toEqual([]);
   });
 
   it("only admin-gated routes can make a user an AGENT or ADMIN", () => {
