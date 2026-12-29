@@ -4,23 +4,33 @@ import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
 import { AnnouncementComposer } from "./AnnouncementComposer";
 import { PHONE_HEADER_STACK } from "@/lib/dashboard-phone";
+import { DEMO_ANNOUNCEMENTS } from "@/lib/demo";
 
 export const metadata = { title: { absolute: "Announcements | CnC Realty" } };
 
 export default async function AnnouncementsPage() {
   const session = await getServerSession(authOptions);
   const isAdmin = (session?.user as any)?.role === "ADMIN";
+  const isDemo = (session?.user as any)?.isDemo === true;
 
   let announcements: { id: string; title: string; body: string; sentAt: Date | null }[] = [];
 
-  try {
-    announcements = await prisma.announcement.findMany({
-      where: { sentAt: { not: null } },
-      orderBy: { sentAt: "desc" },
-      take: 100,
-    });
-  } catch {
-    // DB unreachable — show empty state
+  if (isDemo) {
+    // The demo login never sees real announcements, only fixed samples.
+    const DAY = 24 * 60 * 60 * 1000;
+    announcements = DEMO_ANNOUNCEMENTS.map(({ id, title, body, daysAgo }) => ({
+      id, title, body, sentAt: new Date(Date.now() - daysAgo * DAY),
+    }));
+  } else {
+    try {
+      announcements = await prisma.announcement.findMany({
+        where: { sentAt: { not: null } },
+        orderBy: { sentAt: "desc" },
+        take: 100,
+      });
+    } catch {
+      // DB unreachable — show empty state
+    }
   }
 
   return (

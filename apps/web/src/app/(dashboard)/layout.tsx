@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { SidebarNav } from "@/components/dashboard/SidebarNav";
 import { DashboardMobileNav } from "@/components/dashboard/DashboardMobileNav";
 import { PHONE_FIELDS_16 } from "@/lib/dashboard-phone";
+import { DemoBanner } from "@/components/dashboard/DemoBanner";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions);
@@ -21,7 +22,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </aside>
 
       {/* Main content */}
-      <main className="flex-1 overflow-auto p-8 max-lg:min-h-0 max-lg:p-4">{children}</main>
+      <main className="flex-1 overflow-auto p-8 max-lg:min-h-0 max-lg:p-4">
+        {(session.user as any).isDemo === true && <DemoBanner />}
+        {children}
+      </main>
     </div>
   );
 }
