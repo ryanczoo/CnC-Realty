@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { sendFileExpirationWarning } from "@/lib/email/transaction-emails";
 import { isAuthorizedCronRequest } from "@/lib/cron-auth";
 import { runAutoStatus } from "@/lib/auto-status";
+import { NOT_DEMO_OWNED } from "@/lib/demo";
 
 export const maxDuration = 60;
 
@@ -30,6 +31,7 @@ export async function POST(req: NextRequest) {
     where: {
       status: "ACTIVE",
       expirationDate: windowFor(REMIND_AT_DAYS),
+      ...NOT_DEMO_OWNED,
     },
     select: {
       id: true,

@@ -5,6 +5,7 @@ import { sendLeadNotification } from "@/lib/email";
 import { publicFormRateLimit } from "@/lib/rate-limit";
 import { isValidEmail } from "@/lib/form-validation";
 import { subscribeToNewsletter } from "@/lib/newsletter";
+import { NOT_DEMO_AGENT } from "@/lib/demo";
 
 export async function POST(req: Request, { params }: { params: { slug: string } }) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "anonymous";
@@ -26,7 +27,7 @@ export async function POST(req: Request, { params }: { params: { slug: string } 
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
 
-    const agent = await prisma.agent.findUnique({ where: { slug: params.slug } });
+    const agent = await prisma.agent.findUnique({ where: { slug: params.slug, ...NOT_DEMO_AGENT } });
     if (!agent) return NextResponse.json({ error: "Agent not found" }, { status: 404 });
 
     const parts = (name as string).trim().split(/\s+/);

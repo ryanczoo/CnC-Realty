@@ -9,10 +9,11 @@ import { AgentContactForm } from "@/components/agents/AgentContactForm";
 import { canonicalMeta } from "@/lib/seo";
 import { EXCLUDED_AGENT_SLUGS } from "@/lib/sitemap";
 import type { Metadata } from "next";
+import { NOT_DEMO_AGENT } from "@/lib/demo";
 
 const getAgent = cache((slug: string) =>
   prisma.agent.findUnique({
-    where: { slug },
+    where: { slug, ...NOT_DEMO_AGENT },
     select: {
       id: true,
       userId: true,

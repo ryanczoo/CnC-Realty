@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/api-auth";
 import { sendAnnouncement } from "@/lib/email";
+import { NOT_DEMO_OWNED } from "@/lib/demo";
 
 export async function POST(req: Request, { params }: { params: { id: string } }) {
   const { error } = await requireAuth("ADMIN");
@@ -17,7 +18,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   }
 
   const agents = await prisma.user.findMany({
-    where: { role: "AGENT" },
+    where: { role: "AGENT", ...NOT_DEMO_OWNED },
     select: { email: true },
   });
 

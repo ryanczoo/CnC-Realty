@@ -102,6 +102,31 @@ describe("GET /api/admin/reports", () => {
     const body = await res.json();
     expect(body).toHaveProperty("leaderboard");
   });
+
+  it("leaves the shared demo login out of every report query", async () => {
+    vi.mocked(getServerSession).mockResolvedValue(ADMIN_SESSION as any);
+    vi.mocked(prisma.agent.findMany).mockResolvedValue([]);
+    vi.mocked(prisma.lead.groupBy).mockResolvedValue([]);
+    vi.mocked(prisma.activity.groupBy).mockResolvedValue([]);
+    vi.mocked(prisma.deal.groupBy).mockResolvedValue([]);
+    vi.mocked(prisma.lead.findMany).mockResolvedValue([]);
+
+    await GET_ADMIN(makeRequest("http://localhost/api/admin/reports"));
+
+    const whereOf = (fn: any) => fn.mock.calls.map((c: any[]) => c[0].where);
+    expect(whereOf(prisma.agent.findMany)[0]).toMatchObject({ isDemo: false });
+    for (const w of [...whereOf(prisma.lead.groupBy), ...whereOf(prisma.lead.findMany), ...whereOf(prisma.deal.groupBy)]) {
+      expect(w).toMatchObject({ NOT: { agent: { isDemo: true } } });
+    }
+    for (const w of whereOf(prisma.activity.groupBy)) {
+      expect(w).toMatchObject({
+        AND: [
+          { NOT: { lead: { agent: { isDemo: true } } } },
+          { NOT: { transactionFile: { agent: { isDemo: true } } } },
+        ],
+      });
+    }
+  });
 });
 
 // ─── GET /api/reports/my-stats ────────────────────────────────────────────────

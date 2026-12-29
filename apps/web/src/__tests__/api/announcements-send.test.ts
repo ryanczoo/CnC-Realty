@@ -60,8 +60,9 @@ describe("POST /api/announcements/[id]/send", () => {
 
     expect(res.status).toBe(200);
 
+    // The shared demo login never gets announcement emails.
     expect(prisma.user.findMany).toHaveBeenCalledWith({
-      where: { role: "AGENT" },
+      where: { role: "AGENT", NOT: { agent: { isDemo: true } } },
       select: { email: true },
     });
 

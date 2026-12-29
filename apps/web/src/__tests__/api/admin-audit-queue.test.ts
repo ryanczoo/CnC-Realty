@@ -26,8 +26,12 @@ describe("GET /api/admin/audit-queue", () => {
     vi.mocked(getServerSession).mockResolvedValue({ user: { role: "ADMIN" } } as any);
     await GET();
     const where = (vi.mocked(prisma.transactionFile.findMany).mock.calls[0][0] as any).where;
-    expect(where).toEqual({ OR: [{ awaitingReview: true }, { status: "CANCELED_PENDING" }] });
+    // ...and never the shared demo login's sample files.
+    expect(where).toEqual({
+      NOT: { agent: { isDemo: true } },
+      OR: [{ awaitingReview: true }, { status: "CANCELED_PENDING" }],
+    });
     const listingWhere = (vi.mocked(prisma.listingFile.findMany).mock.calls[0][0] as any).where;
-    expect(listingWhere).toEqual({ awaitingReview: true });
+    expect(listingWhere).toEqual({ NOT: { agent: { isDemo: true } }, awaitingReview: true });
   });
 });

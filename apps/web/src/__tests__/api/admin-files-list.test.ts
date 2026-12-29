@@ -43,8 +43,9 @@ describe("GET /api/admin/files", () => {
 
     const txArgs = vi.mocked(prisma.transactionFile.findMany).mock.calls[0][0] as any;
     const listingArgs = vi.mocked(prisma.listingFile.findMany).mock.calls[0][0] as any;
-    expect(txArgs).not.toHaveProperty("where");
-    expect(listingArgs).not.toHaveProperty("where");
+    // No per-agent filter — only the shared demo login's sample files are left out.
+    expect(txArgs.where).toEqual({ NOT: { agent: { isDemo: true } } });
+    expect(listingArgs.where).toEqual({ NOT: { agent: { isDemo: true } } });
     expect(txArgs.include.agent.include.user.select).toEqual({ name: true, email: true });
     expect(txArgs.take).toBe(200);
     expect(listingArgs.take).toBe(200);

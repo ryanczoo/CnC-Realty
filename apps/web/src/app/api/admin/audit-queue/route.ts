@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { NOT_DEMO_OWNED } from "@/lib/demo";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -11,7 +12,7 @@ export async function GET() {
 
   const [listings, transactions] = await Promise.all([
     prisma.listingFile.findMany({
-      where: { awaitingReview: true },
+      where: { ...NOT_DEMO_OWNED, awaitingReview: true },
       include: {
         agent: { include: { user: { select: { name: true, email: true } } } },
         documents: { where: { reviewStatus: "PENDING_REVIEW" } },
@@ -20,7 +21,7 @@ export async function GET() {
     }),
     prisma.transactionFile.findMany({
       // Submitted-for-review files plus agents' cancellation requests.
-      where: { OR: [{ awaitingReview: true }, { status: "CANCELED_PENDING" }] },
+      where: { ...NOT_DEMO_OWNED, OR: [{ awaitingReview: true }, { status: "CANCELED_PENDING" }] },
       include: {
         agent: { include: { user: { select: { name: true, email: true } } } },
         documents: { where: { reviewStatus: "PENDING_REVIEW" } },

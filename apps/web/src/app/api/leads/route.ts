@@ -6,6 +6,7 @@ import { leadCreateData, afterLeadCreated } from "@/lib/leads/create-lead";
 import { checkPublicRateLimit } from "@/lib/public-rate-limit";
 import { applyTag } from "@/lib/tags";
 import { buildLeadWhere, hasNewsletterFilter, FilterCondition } from "@/lib/smart-list-filters";
+import { NOT_DEMO_OWNED } from "@/lib/demo";
 
 const createSchema = z.object({
   firstName: z.string().min(1, "First name required"),
@@ -85,7 +86,10 @@ export async function GET(req: Request) {
   }
   const agentId: string | null = isNewsletterList ? null : sessionAgentId;
 
-  const where = buildLeadWhere(filters, agentId);
+  // The brokerage-wide newsletter list never includes the demo login's sample leads.
+  const where = isNewsletterList
+    ? { AND: [buildLeadWhere(filters, agentId), NOT_DEMO_OWNED] }
+    : buildLeadWhere(filters, agentId);
 
   try {
     const [leads, total] = await Promise.all([

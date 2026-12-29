@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/api-auth";
 import { ALL_ACTIVITY_TYPES, getDateFilter, formatSpeedToLead } from "@/lib/reports";
+import { NOT_DEMO_ACTIVITY, NOT_DEMO_AGENT, NOT_DEMO_OWNED } from "@/lib/demo";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export async function GET(req: Request) {
 
   // 1. Fetch all agents
   const agents = await prisma.agent.findMany({
+    where: NOT_DEMO_AGENT,
     select: { id: true, displayName: true },
   });
 
@@ -24,19 +26,20 @@ export async function GET(req: Request) {
       // leads owned per agent in range
       prisma.lead.groupBy({
         by: ["agentId"],
-        where: { createdAt: dateFilter as any, agentId: { not: null } },
+        where: { ...NOT_DEMO_OWNED, createdAt: dateFilter as any, agentId: { not: null } },
         _count: { id: true },
       }),
       // per-lead activity counts in range (aggregated in Postgres, not in JS)
       prisma.activity.groupBy({
         by: ["leadId"],
-        where: { createdAt: dateFilter as any, leadId: { not: null } },
+        where: { ...NOT_DEMO_ACTIVITY, createdAt: dateFilter as any, leadId: { not: null } },
         _count: { id: true },
       }),
       // deals in pipeline per agent
       prisma.deal.groupBy({
         by: ["agentId"],
         where: {
+          ...NOT_DEMO_OWNED,
           createdAt: dateFilter as any,
           stage: { notIn: ["FALLEN_OUT", "OFFER_ACCEPTED"] },
         },
@@ -45,12 +48,13 @@ export async function GET(req: Request) {
       // deals closed per agent
       prisma.deal.groupBy({
         by: ["agentId"],
-        where: { stageUpdatedAt: dateFilter as any, stage: "OFFER_ACCEPTED" },
+        where: { ...NOT_DEMO_OWNED, stageUpdatedAt: dateFilter as any, stage: "OFFER_ACCEPTED" },
         _count: { id: true },
       }),
       // leads with lastContactedAt for speed-to-lead
       prisma.lead.findMany({
         where: {
+          ...NOT_DEMO_OWNED,
           createdAt: dateFilter as any,
           lastContactedAt: { not: null },
           agentId: { not: null },
@@ -61,13 +65,13 @@ export async function GET(req: Request) {
       // source breakdown (all leads in range)
       prisma.lead.groupBy({
         by: ["source"],
-        where: { createdAt: dateFilter as any },
+        where: { ...NOT_DEMO_OWNED, createdAt: dateFilter as any },
         _count: { id: true },
       }),
       // activity volume by type
       prisma.activity.groupBy({
         by: ["type"],
-        where: { createdAt: dateFilter as any },
+        where: { ...NOT_DEMO_ACTIVITY, createdAt: dateFilter as any },
         _count: { id: true },
       }),
     ]);

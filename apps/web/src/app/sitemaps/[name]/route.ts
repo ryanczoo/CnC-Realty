@@ -8,6 +8,7 @@ import {
   urlsetXml,
   XML_RESPONSE_HEADERS,
 } from "@/lib/sitemap";
+import { NOT_DEMO_AGENT } from "@/lib/demo";
 
 // Nothing is prerendered at build (the build machine cannot reach the database); each file is
 // rendered on its first request and then cached for an hour.
@@ -24,7 +25,7 @@ async function pagesEntries(): Promise<Entry[]> {
   const entries: Entry[] = STATIC_SITEMAP_PATHS.map((p) => ({ loc: `${SITE_URL}${p}` }));
   try {
     const [agents, posts] = await Promise.all([
-      prisma.agent.findMany({ select: { slug: true, updatedAt: true } }),
+      prisma.agent.findMany({ where: NOT_DEMO_AGENT, select: { slug: true, updatedAt: true } }),
       prisma.blogPost.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
     ]);
     for (const a of agents) {

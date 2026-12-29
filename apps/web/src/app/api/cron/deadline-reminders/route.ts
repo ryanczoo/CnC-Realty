@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { sendDeadlineReminder } from "@/lib/deadline-email";
 import { TransactionFileStatus } from "@cnc/database";
 import { isAuthorizedCronRequest } from "@/lib/cron-auth";
+import { NOT_DEMO_OWNED } from "@/lib/demo";
 
 export const maxDuration = 60;
 
@@ -29,6 +30,7 @@ export async function POST(req: NextRequest) {
       // Only files still in play — canceled, archived, closed and expired files
       // must not keep emailing agents about deadlines.
       status: { in: [TransactionFileStatus.INCOMPLETE, TransactionFileStatus.PRE_CONTRACT, TransactionFileStatus.PENDING] },
+      ...NOT_DEMO_OWNED,
       OR: windows.flatMap((w) => [
         { closeOfEscrow: w },
         { inspectionDeadline: w },

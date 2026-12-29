@@ -74,7 +74,7 @@ describe("API route access guard", () => {
     for (const r of routes) {
       const path = `/api/${r.route}`;
       if (!r.route.startsWith("auth/")) {
-        for (const [, method] of r.src.matchAll(writeMethod)) {
+        for (const [, method] of Array.from(r.src.matchAll(writeMethod))) {
           if (!isDemoBlockedRequest(method, path)) missed.push(`${method} ${path}`);
         }
       }

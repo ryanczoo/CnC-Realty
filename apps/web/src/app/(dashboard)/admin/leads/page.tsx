@@ -4,6 +4,7 @@ import { requireAdminPage } from "@/lib/server-utils";
 import { UNASSIGNED_LEADS_WHERE } from "@/lib/unassigned-leads";
 import { parsePage } from "@/lib/pagination";
 import { AdminLeadsClient } from "./AdminLeadsClient";
+import { NOT_DEMO_AGENT, NOT_DEMO_OWNED } from "@/lib/demo";
 
 export const metadata = { title: { absolute: "All Leads | CnC Realty Admin" } };
 
@@ -54,6 +55,7 @@ export default async function AdminLeadsPage({
   try {
     [leads, totalLeads, unassignedLeads, agents] = await Promise.all([
       prisma.lead.findMany({
+        where: NOT_DEMO_OWNED,
         include: {
           agent: { include: { user: { select: { email: true } } } },
         },
@@ -61,7 +63,7 @@ export default async function AdminLeadsPage({
         skip: (page - 1) * PAGE_SIZE,
         take: PAGE_SIZE,
       }),
-      prisma.lead.count(),
+      prisma.lead.count({ where: NOT_DEMO_OWNED }),
       prisma.lead.findMany({
         where: UNASSIGNED_LEADS_WHERE,
         orderBy: { createdAt: "desc" },
@@ -78,6 +80,7 @@ export default async function AdminLeadsPage({
         take: 200,
       }),
       prisma.agent.findMany({
+        where: NOT_DEMO_AGENT,
         orderBy: { displayName: "asc" },
         select: {
           id: true,

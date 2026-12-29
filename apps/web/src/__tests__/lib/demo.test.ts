@@ -6,6 +6,7 @@ import {
   DEMO_SESSION_MS,
   NOT_DEMO_AGENT,
   NOT_DEMO_OWNED,
+  NOT_DEMO_ACTIVITY,
   isDemoBlockedRequest,
 } from "@/lib/demo";
 import { passwordStamp } from "@/lib/demo-stamp";
@@ -87,5 +88,14 @@ describe("query filters", () => {
 
   it("filters demo-owned rows while keeping rows with no agent", () => {
     expect(NOT_DEMO_OWNED).toEqual({ NOT: { agent: { isDemo: true } } });
+  });
+
+  it("filters activities on demo leads AND demo transactions", () => {
+    expect(NOT_DEMO_ACTIVITY).toEqual({
+      AND: [
+        { NOT: { lead: { agent: { isDemo: true } } } },
+        { NOT: { transactionFile: { agent: { isDemo: true } } } },
+      ],
+    });
   });
 });

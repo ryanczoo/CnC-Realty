@@ -5,6 +5,7 @@ import { StatsCard } from "@/components/dashboard/StatsCard";
 import { requireAdminPage } from "@/lib/server-utils";
 import { formatDateOnly } from "@/lib/utils";
 import { PHONE_TABLE_FRAME } from "@/lib/dashboard-phone";
+import { NOT_DEMO_AGENT, NOT_DEMO_OWNED } from "@/lib/demo";
 
 export const metadata = { title: { absolute: "Broker Overview | CnC Realty" } };
 
@@ -31,14 +32,14 @@ export default async function AdminOverviewPage() {
       totalListingFiles,
       totalTransactionFiles,
     ] = await Promise.all([
-      prisma.agent.count(),
-      prisma.lead.count(),
-      prisma.lead.count({ where: { status: { notIn: ["CLOSED", "LOST"] } } }),
+      prisma.agent.count({ where: NOT_DEMO_AGENT }),
+      prisma.lead.count({ where: NOT_DEMO_OWNED }),
+      prisma.lead.count({ where: { ...NOT_DEMO_OWNED, status: { notIn: ["CLOSED", "LOST"] } } }),
       prisma.lead.count({
-        where: { status: "CLOSED", updatedAt: { gte: startOfMonth } },
+        where: { ...NOT_DEMO_OWNED, status: "CLOSED", updatedAt: { gte: startOfMonth } },
       }),
-      prisma.listingFile.count(),
-      prisma.transactionFile.count(),
+      prisma.listingFile.count({ where: NOT_DEMO_OWNED }),
+      prisma.transactionFile.count({ where: NOT_DEMO_OWNED }),
     ]);
   } catch {
     // DB unreachable — show zeros
@@ -52,6 +53,7 @@ export default async function AdminOverviewPage() {
 
   const openTransactionsWithDeadlines = await prisma.transactionFile.findMany({
     where: {
+      ...NOT_DEMO_OWNED,
       status: { not: TransactionFileStatus.CLOSED },
       OR: [
         { closeOfEscrow: { gte: startOfToday, lte: cutoff } },

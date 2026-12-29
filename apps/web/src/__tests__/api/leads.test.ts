@@ -134,7 +134,14 @@ describe("GET /api/leads — personal scope", () => {
     as("ADMIN", "agent-2");
     await GET(new Request(`http://localhost/api/leads?filters=${newsletter}`));
     expect(prisma.lead.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { AND: [{ newsletterSubscribedAt: { not: null }, newsletterOptOut: false }] } })
+      expect.objectContaining({
+        where: {
+          AND: [
+            { AND: [{ newsletterSubscribedAt: { not: null }, newsletterOptOut: false }] },
+            { NOT: { agent: { isDemo: true } } }, // never the demo login's sample leads
+          ],
+        },
+      })
     );
   });
 

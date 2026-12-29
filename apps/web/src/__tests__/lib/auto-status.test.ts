@@ -45,8 +45,8 @@ describe("runAutoStatus", () => {
     await runAutoStatus(NOW);
     const lWhere = (vi.mocked(prisma.listingFile.findMany).mock.calls[0][0] as any).where;
     const tWhere = (vi.mocked(prisma.transactionFile.findMany).mock.calls[0][0] as any).where;
-    expect(lWhere).toEqual({ status: { in: ["COMING_SOON", "ACTIVE", "EXPIRED"] } });
-    expect(tWhere).toEqual({ status: { in: ["PENDING", "EXPIRED"] } });
+    expect(lWhere).toEqual({ status: { in: ["COMING_SOON", "ACTIVE", "EXPIRED"] }, NOT: { agent: { isDemo: true } } });
+    expect(tWhere).toEqual({ status: { in: ["PENDING", "EXPIRED"] }, NOT: { agent: { isDemo: true } } }); // never the demo login's files
   });
 
   it("expires, activates and reactivates listings, logging each as automatic under the agent", async () => {

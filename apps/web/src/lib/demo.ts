@@ -1,3 +1,5 @@
+// Type-only import: erased at build, so this file stays Edge-safe for middleware.
+import type { Prisma } from "@cnc/database";
 // The shared read-only demo login (demo@cncrealtygroup.com) that Ryan gives to
 // recruits. Edge-safe: middleware imports this file, so no Node-only imports.
 
@@ -48,3 +50,10 @@ export function isDemoBlockedRequest(method: string, pathname: string): boolean 
 export const NOT_DEMO_AGENT = { isDemo: false } as const;
 // For rows with an `agent` relation. NOT keeps rows whose agent is null.
 export const NOT_DEMO_OWNED = { NOT: { agent: { isDemo: true } } } as const;
+// Activities hang off a lead or a transaction; drop both kinds for the demo.
+export const NOT_DEMO_ACTIVITY: Prisma.ActivityWhereInput = {
+  AND: [
+    { NOT: { lead: { agent: { isDemo: true } } } },
+    { NOT: { transactionFile: { agent: { isDemo: true } } } },
+  ],
+};

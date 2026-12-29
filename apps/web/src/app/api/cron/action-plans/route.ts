@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { substituteVars, sendActionPlanEmail } from "@/lib/action-plan-email";
 import { ensureQuotaReset, tryConsumeEmailQuota } from "@/lib/email-quota";
 import { isAuthorizedCronRequest } from "@/lib/cron-auth";
+import { NOT_DEMO_OWNED } from "@/lib/demo";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
     where: {
       status: "PENDING",
       dueAt: { lte: now },
-      enrollment: { status: "ACTIVE" },
+      enrollment: { status: "ACTIVE", lead: NOT_DEMO_OWNED },
     },
     include: {
       enrollment: {

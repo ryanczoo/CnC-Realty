@@ -30,6 +30,18 @@ describe('POST /api/agents/[slug]/contact', () => {
     expect(res.status).toBe(404);
   });
 
+  it('never matches the shared demo agent, so its contact form 404s', async () => {
+    vi.mocked(prisma.agent.findUnique).mockResolvedValue(null);
+    const req = new Request('http://localhost/api/agents/cnc-demo-agent/contact', {
+      method: 'POST',
+      body: JSON.stringify({ name: 'John Doe', email: 'john@example.com', phone: '', message: 'Hi' }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const res = await POST(req, { params: { slug: 'cnc-demo-agent' } });
+    expect(prisma.agent.findUnique).toHaveBeenCalledWith({ where: { slug: 'cnc-demo-agent', isDemo: false } });
+    expect(res.status).toBe(404);
+  });
+
   it('creates a lead and returns 200 for a valid agent', async () => {
     vi.mocked(prisma.agent.findUnique).mockResolvedValue({ id: 'agent-1', slug: 'ryan-chong' } as any);
     vi.mocked(prisma.lead.create).mockResolvedValue({} as any);

@@ -8,6 +8,7 @@ import { AgentEmailLimitEditor } from "./AgentEmailLimitEditor";
 import { DownloadIcaButton } from "./DownloadIcaButton";
 import { formatDate } from "@/lib/utils";
 import { requireAdminPage } from "@/lib/server-utils";
+import { NOT_DEMO_AGENT } from "@/lib/demo";
 
 export const metadata = { title: { absolute: "All Agents | CnC Realty Admin" } };
 
@@ -36,6 +37,7 @@ export default async function AdminAgentsPage() {
 
   try {
     agents = await prisma.agent.findMany({
+      where: NOT_DEMO_AGENT,
       include: {
         user: { select: { email: true, role: true, createdAt: true } },
         _count: { select: { leads: true } },

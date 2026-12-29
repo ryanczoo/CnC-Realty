@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
 import { isLeaseSide } from "@/types/transaction";
+import { NOT_DEMO_OWNED } from "@/lib/demo";
 
 // Date-driven statuses (SkySlope-style), run once each morning by the
 // listing-expiration-warnings cron. Incomplete listings are never touched: the
@@ -133,11 +134,11 @@ export async function runAutoStatus(now: Date) {
   // detail save uses — decides each one.
   const [listings, transactions] = await Promise.all([
     prisma.listingFile.findMany({
-      where: { status: { in: ["COMING_SOON", "ACTIVE", "EXPIRED"] } },
+      where: { status: { in: ["COMING_SOON", "ACTIVE", "EXPIRED"] }, ...NOT_DEMO_OWNED },
       select: { id: true, status: true, listDate: true, expirationDate: true, agent: { select: { userId: true } } },
     }),
     prisma.transactionFile.findMany({
-      where: { status: { in: ["PENDING", "EXPIRED"] } },
+      where: { status: { in: ["PENDING", "EXPIRED"] }, ...NOT_DEMO_OWNED },
       select: { id: true, status: true, transactionSide: true, closeOfEscrow: true, leaseStartDate: true, agent: { select: { userId: true } } },
     }),
   ]);
